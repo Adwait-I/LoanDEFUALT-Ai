@@ -1,0 +1,33 @@
+{
+  "best_model": "Random Forest",
+  "best_roc_auc": 0.9224,
+  "dataset": "credit_risk_dataset.csv",
+  "dataset_rows": 31677,
+  "default_rate": 0.2155,
+  "models": {
+    "Logistic Regression": {
+      "precision": 0.4743,
+      "recall": 0.7626,
+      "f1_score": 0.5848,
+      "roc_auc": 0.85
+    },
+    "Decision Tree": {
+      "precision": 0.636,
+      "recall": 0.7707,
+      "f1_score": 0.6969,
+      "roc_auc": 0.8901
+    },
+    "Random Forest": {
+      "precision": 0.7438,
+      "recall": 0.7509,
+      "f1_score": 0.7474,
+      "roc_auc": 0.9224
+    },
+    "XGBoost": {
+      "precision": 0.4595,
+      "recall": 0.9062,
+      "f1_score": 0.6098,
+      "roc_auc": 0.9189
+    }
+  }
+}
