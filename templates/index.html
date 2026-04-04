@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoanGuard AI — Default Risk Predictor</title>
+  <meta name="description"
+    content="AI-powered loan default probability predictor for smarter, data-driven lending decisions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- ── HEADER ── -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">LoanGuard <span class="logo-accent">AI</span></span>
+    </div>
+    <p class="logo-tagline">Intelligent Loan Default Risk Assessment</p>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="predict">🔍 Predict</button>
+    <button class="tab-btn" data-tab="eda">📊 EDA &amp; Training</button>
+    <button class="tab-btn" data-tab="info">ℹ️ System Info</button>
+  </nav>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  TAB: PREDICT                              -->
+  <!-- ══════════════════════════════════════════ -->
+  <main class="container tab-content active" id="tab-predict">
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Predict Loan Default Risk</h1>
+      <p>Enter borrower details below. Our ML model — trained with XGBoost, Random Forest, SMOTE balancing and evaluated
+        on Precision, Recall, F1 and ROC-AUC — returns an instant risk score.</p>
+    </section>
+
+    <!-- Form Card -->
+    <section class="card form-card">
+      <h2 class="section-title">📋 Borrower Information</h2>
+      <form id="predictForm" novalidate>
+        <div class="form-grid">
+
+          <!-- Personal -->
+          <div class="form-group-header"><span class="group-icon">👤</span> Personal</div>
+
+          <div class="form-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" name="age" min="18" max="80" placeholder="35" required />
+          </div>
+
+          <div class="form-group">
+            <label for="employment_status">Employment Status</label>
+            <select id="employment_status" name="employment_status" required>
+              <option value="" disabled selected>Select…</option>
+              <option>Employed</option>
+              <option>Self-Employed</option>
+              <option>Unemployed</option>
+              <option>Student</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="years_experience">Years of Experience</label>
+            <input type="number" id="years_experience" name="years_experience" min="0" max="45" placeholder="10"
+              required />
+          </div>
+
+          <!-- Financial -->
+          <div class="form-group-header"><span class="group-icon">💰</span> Financial</div>
+
+          <div class="form-group">
+            <label for="income">Annual Income (₹)</label>
+            <input type="number" id="income" name="income" min="0" placeholder="6,00,000" required />
+          </div>
+
+          <div class="form-group">
+            <label for="loan_amount">Loan Amount (₹)</label>
+            <input type="number" id="loan_amount" name="loan_amount" min="5000" placeholder="5,00,000" required />
+          </div>
+
+          <div class="form-group">
+            <label for="existing_debts">Existing Debts (₹)</label>
+            <input type="number" id="existing_debts" name="existing_debts" min="0" placeholder="1,00,000" required />
+          </div>
+
+          <div class="form-group">
+            <label for="credit_score">Credit Score (300–850)</label>
+            <input type="number" id="credit_score" name="credit_score" min="300" max="850" placeholder="680" required />
+            <div class="range-hint"><span>Poor 300</span><span>Excellent 850</span></div>
+          </div>
+
+          <!-- Loan -->
+          <div class="form-group-header"><span class="group-icon">📊</span> Loan Details</div>
+
+          <div class="form-group">
+            <label for="loan_term">Loan Term (months)</label>
+            <select id="loan_term" name="loan_term" required>
+              <option value="" disabled selected>Select…</option>
+              <option value="12">12 months (1 yr)</option>
+              <option value="24">24 months (2 yrs)</option>
+              <option value="36">36 months (3 yrs)</option>
+              <option value="48">48 months (4 yrs)</option>
+              <option value="60">60 months (5 yrs)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="interest_rate">Interest Rate (% p.a.)</label>
+            <input type="number" id="interest_rate" name="interest_rate" min="1" max="36" step="0.1" placeholder="10.5"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label for="loan_purpose">Loan Purpose</label>
+            <select id="loan_purpose" name="loan_purpose" required>
+              <option value="" disabled selected>Select…</option>
+              <option value="personal">Personal</option>
+              <option value="car">Car</option>
+              <option value="home">Home</option>
+              <option value="education">Education</option>
+              <option value="business">Business</option>
+            </select>
+          </div>
+
+        </div><!-- /form-grid -->
+
+        <!-- Strategy Selector -->
+        <div class="strategy-selector">
+          <div class="strategy-label">🎯 Prediction Strategy</div>
+          <div class="strategy-options">
+            <label class="strategy-card" id="strategyBalanced">
+              <input type="radio" name="strategy" value="balanced" checked />
+              <div class="sc-icon">⚖️</div>
+              <div class="sc-body">
+                <div class="sc-title">Balanced</div>
+                <div class="sc-model">Random Forest · ROC-AUC 92.2%</div>
+                <div class="sc-desc">Best precision-recall balance. Catches 82% of defaulters at 65% precision. Recommended for standard lending decisions.</div>
+              </div>
+              <div class="sc-check">✓</div>
+            </label>
+            <label class="strategy-card" id="strategyMinLoss">
+              <input type="radio" name="strategy" value="minimize_losses" />
+              <div class="sc-icon">🛡️</div>
+              <div class="sc-body">
+                <div class="sc-title">Minimize Losses</div>
+                <div class="sc-model">XGBoost (no SMOTE) · ROC-AUC 92.8%</div>
+                <div class="sc-desc">Highest recall — catches 83% of defaulters. Uses scale_pos_weight instead of SMOTE for better real-world performance. Best when missing a defaulter is costlier than a false alarm.</div>
+              </div>
+              <div class="sc-check">✓</div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-predict" id="submitBtn">
+          <span class="btn-icon">🔍</span>
+          <span class="btn-text">Analyse Risk</span>
+          <span class="btn-spinner hidden" id="spinner">⏳</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Result Card -->
+    <section class="card result-card hidden" id="resultCard">
+      <h2 class="section-title">📊 Prediction Result</h2>
+      <div class="result-badge" id="riskBadge">—</div>
+      <p class="result-interp" id="interpretation">—</p>
+      <!-- Strategy Info Badge -->
+      <div class="strategy-info-badge" id="strategyInfoBadge">
+        <span class="sib-model" id="sibModel">—</span>
+        <span class="sib-sep">·</span>
+        <span class="sib-threshold">Threshold: <span id="sibThreshold">—</span></span>
+        <span class="sib-sep">·</span>
+        <span class="sib-tradeoff" id="sibTradeoff">—</span>
+      </div>
+      <div class="prob-bar-wrapper">
+        <div class="prob-labels"><span>Safe 🟢</span><span>Default 🔴</span></div>
+        <div class="prob-bar-bg">
+          <div class="prob-bar-fill" id="probBarFill"></div>
+        </div>
+        <div class="prob-values"><span id="safeProb">—</span><span id="defaultProb">—</span></div>
+      </div>
+      <div class="json-block">
+        <div class="json-header">
+          <span>JSON Output</span>
+          <button class="copy-btn" id="copyBtn">Copy</button>
+        </div>
+        <pre id="jsonOutput">{ }</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  TAB: EDA & TRAINING                       -->
+  <!-- ══════════════════════════════════════════ -->
+  <main class="container tab-content" id="tab-eda">
+
+    <section class="hero">
+      <h1>Exploratory Data Analysis</h1>
+      <p>Visualisations generated by <code>eda.py</code> on the credit-risk dataset — distributions, correlations, and baseline model evaluation.</p>
+    </section>
+
+    <!-- EDA Plot Gallery -->
+    <section class="card">
+      <h2 class="section-title">🎨 Data Visualisations</h2>
+      <p class="metrics-sub">Click any plot to enlarge. Generated with Matplotlib on a Kaggle-style credit-risk dataset (6,000 rows, 10 features).</p>
+      <div class="eda-gallery" id="edaGallery">
+        <div class="eda-loading" id="edaLoading">⏳ Loading plots… (run <code>eda.py</code> if this persists)</div>
+      </div>
+    </section>
+
+    <!-- Model Performance  -->
+    <section class="card metrics-card">
+      <h2 class="section-title">📈 Advanced Model Performance Comparison</h2>
+      <p class="metrics-sub">All 4 models trained with SMOTE on the same dataset. Best model selected by ROC-AUC.</p>
+      <div class="table-wrapper">
+        <table id="metricsTable">
+          <thead>
+            <tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>ROC-AUC</th></tr>
+          </thead>
+          <tbody id="metricsBody">
+            <tr><td colspan="5" class="loading-row">Loading metrics…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="best-model-note" id="bestModelNote"></p>
+    </section>
+
+    <!-- Lightbox -->
+    <div class="lightbox hidden" id="lightbox">
+      <button class="lb-close" id="lbClose">✕</button>
+      <button class="lb-prev" id="lbPrev">‹</button>
+      <img class="lb-img" id="lbImg" src="" alt="EDA Plot" />
+      <div class="lb-caption" id="lbCaption"></div>
+      <button class="lb-next" id="lbNext">›</button>
+    </div>
+
+  </main>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  TAB: INFO                                 -->
+  <!-- ══════════════════════════════════════════ -->
+  <main class="container tab-content" id="tab-info">
+
+    <section class="hero">
+      <h1>System Architecture</h1>
+      <p>A complete walkthrough of how LoanGuard AI works — from raw data to a risk decision.</p>
+    </section>
+
+    <!-- Architecture Overview -->
+    <section class="card">
+      <h2 class="section-title">🏗️ Full System Overview</h2>
+      <div class="arch-flow">
+        <div class="arch-step">
+          <div class="arch-icon">📥</div>
+          <div class="arch-label">Input Features</div>
+          <div class="arch-desc">10 borrower attributes</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-step">
+          <div class="arch-icon">⚙️</div>
+          <div class="arch-label">Preprocessing</div>
+          <div class="arch-desc">Impute · Scale · Encode</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-step">
+          <div class="arch-icon">⚖️</div>
+          <div class="arch-label">SMOTE</div>
+          <div class="arch-desc">Balance classes</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-step">
+          <div class="arch-icon">🤖</div>
+          <div class="arch-label">ML Model</div>
+          <div class="arch-desc">Best by ROC-AUC</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-step">
+          <div class="arch-icon">📊</div>
+          <div class="arch-label">JSON Output</div>
+          <div class="arch-desc">Prediction + Probability</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="card">
+      <h2 class="section-title">📥 Input Features</h2>
+      <div class="info-grid">
+        <div class="info-group">
+          <div class="info-group-title">👤 Personal</div>
+          <ul class="info-list">
+            <li><strong>Age</strong> — Borrower's age (18–80)</li>
+            <li><strong>Employment Status</strong> — Employed / Self-Employed / Unemployed / Student</li>
+            <li><strong>Years of Experience</strong> — Work experience in years</li>
+          </ul>
+        </div>
+        <div class="info-group">
+          <div class="info-group-title">💰 Financial</div>
+          <ul class="info-list">
+            <li><strong>Annual Income (₹)</strong> — Yearly gross income</li>
+            <li><strong>Loan Amount (₹)</strong> — Requested loan amount</li>
+            <li><strong>Existing Debts (₹)</strong> — Current outstanding loans</li>
+            <li><strong>Credit Score</strong> — 300 (poor) → 850 (excellent)</li>
+          </ul>
+        </div>
+        <div class="info-group">
+          <div class="info-group-title">📊 Loan Details</div>
+          <ul class="info-list">
+            <li><strong>Loan Term</strong> — 12 / 24 / 36 / 48 / 60 months</li>
+            <li><strong>Interest Rate (% p.a.)</strong> — Annual interest rate</li>
+            <li><strong>Loan Purpose</strong> — Personal / Car / Home / Education / Business</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preprocessing -->
+    <section class="card">
+      <h2 class="section-title">⚙️ Data Preprocessing Pipeline</h2>
+      <div class="pipeline-steps">
+        <div class="pipe-step"><span class="pipe-num">1</span>
+          <div><strong>Missing Value Imputation</strong>
+            <p>Median strategy for numeric columns, most-frequent for categorical columns via
+              <code>SimpleImputer</code>.</p>
+          </div>
+        </div>
+        <div class="pipe-step"><span class="pipe-num">2</span>
+          <div><strong>Feature Scaling</strong>
+            <p>All numeric features standardised with <code>StandardScaler</code> (zero mean, unit variance) so no
+              single feature dominates.</p>
+          </div>
+        </div>
+        <div class="pipe-step"><span class="pipe-num">3</span>
+          <div><strong>Categorical Encoding</strong>
+            <p><code>OneHotEncoder</code> converts Employment Status and Loan Purpose into binary indicator columns.
+              Unknown categories are safely ignored.</p>
+          </div>
+        </div>
+        <div class="pipe-step"><span class="pipe-num">4</span>
+          <div><strong>SMOTE Oversampling</strong>
+            <p>Synthetic Minority Over-sampling Technique creates synthetic default examples so the model doesn't just
+              predict "Safe" for everyone (real default rate ≈ 15%).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Models -->
+    <section class="card">
+      <h2 class="section-title">🤖 Models Trained</h2>
+      <div class="model-cards">
+        <div class="model-chip baseline">
+          <div class="model-chip-icon">📐</div>
+          <div class="model-chip-name">Logistic Regression</div>
+          <div class="model-chip-tag">Baseline</div>
+          <p>Fast, interpretable linear model. Good for linearly separable patterns; great starting baseline.</p>
+        </div>
+        <div class="model-chip baseline">
+          <div class="model-chip-icon">🌿</div>
+          <div class="model-chip-name">Decision Tree</div>
+          <div class="model-chip-tag">Baseline</div>
+          <p>Rule-based splits. Highly interpretable but prone to overfitting without depth control.</p>
+        </div>
+        <div class="model-chip advanced">
+          <div class="model-chip-icon">🌲</div>
+          <div class="model-chip-name">Random Forest</div>
+          <div class="model-chip-tag">Advanced</div>
+          <p>Ensemble of 200 trees with balanced class weights. Robust and handles non-linear patterns well.</p>
+        </div>
+        <div class="model-chip advanced">
+          <div class="model-chip-icon">🚀</div>
+          <div class="model-chip-name">XGBoost</div>
+          <div class="model-chip-tag">Advanced</div>
+          <p>Gradient-boosted trees — industry standard for tabular data. Handles imbalance with
+            <code>scale_pos_weight</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Imbalanced Data -->
+    <section class="card">
+      <h2 class="section-title">⚖️ Handling Imbalanced Data</h2>
+      <div class="imbalance-vis">
+        <div class="imb-bar-row">
+          <span class="imb-label">Safe (No Default)</span>
+          <div class="imb-bar-bg">
+            <div class="imb-bar safe-bar"></div>
+          </div>
+          <span class="imb-pct">~85%</span>
+        </div>
+        <div class="imb-bar-row">
+          <span class="imb-label">Default</span>
+          <div class="imb-bar-bg">
+            <div class="imb-bar risky-bar"></div>
+          </div>
+          <span class="imb-pct">~15%</span>
+        </div>
+      </div>
+      <p class="imbalance-note">Without correction, a naive model predicts "Safe" for everyone and achieves 85% accuracy
+        — yet misses every single defaulter. We solve this with:</p>
+      <div class="solution-chips">
+        <div class="sol-chip">🧬 <strong>SMOTE</strong> Oversampling</div>
+        <div class="sol-chip">⚖️ <strong>Class Weights</strong> Balancing</div>
+        <div class="sol-chip">📊 <strong>ROC-AUC</strong> as Selection Metric</div>
+      </div>
+    </section>
+
+    <!-- Evaluation -->
+    <section class="card">
+      <h2 class="section-title">📏 Evaluation Metrics Explained</h2>
+      <div class="metrics-explain">
+        <div class="metric-card">
+          <div class="metric-emoji">🎯</div>
+          <div class="metric-name">Precision</div>
+          <div class="metric-formula">TP / (TP + FP)</div>
+          <p>"Of all predicted defaulters, how many actually defaulted?" — Minimises false alarms.</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-emoji">🔍</div>
+          <div class="metric-name">Recall</div>
+          <div class="metric-formula">TP / (TP + FN)</div>
+          <p>"Of all real defaulters, how many did we catch?" — Critical for lenders; missing a defaulter is costly.</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-emoji">⚡</div>
+          <div class="metric-name">F1 Score</div>
+          <div class="metric-formula">2 × P×R / (P+R)</div>
+          <p>Harmonic mean of Precision and Recall. Best single metric when classes are imbalanced.</p>
+        </div>
+        <div class="metric-card highlight-metric">
+          <div class="metric-emoji">📈</div>
+          <div class="metric-name">ROC-AUC</div>
+          <div class="metric-formula">Area under ROC Curve</div>
+          <p>Measures ability to discriminate between classes across all thresholds. <strong>1.0 = perfect, 0.5 =
+              random.</strong> Our model selection criterion.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- JSON Output -->
+    <section class="card">
+      <h2 class="section-title">📤 JSON Output Format</h2>
+      <p style="color:var(--muted);margin-bottom:1rem;font-size:0.9rem;">Every prediction call returns a structured JSON
+        response:</p>
+      <div class="json-block">
+        <div class="json-header"><span>Example Response</span></div>
+        <pre style="padding:1rem;font-family:'Courier New',monospace;font-size:0.85rem;color:#a5f3fc;line-height:1.7">{
+  "prediction": 1,
+  "risk_label": "High Risk 🔴",
+  "default_probability": 0.82,
+  "safe_probability": 0.18,
+  "interpretation": "There is a 82.0% chance this borrower will default."
+}</pre>
+      </div>
+      <div class="json-legend">
+        <div class="jl-row"><code>prediction</code> <span>0 = Safe, 1 = Default</span></div>
+        <div class="jl-row"><code>risk_label</code> <span>Human-readable label</span></div>
+        <div class="jl-row"><code>default_probability</code> <span>Model confidence (0.0 – 1.0)</span></div>
+        <div class="jl-row"><code>safe_probability</code> <span>1 − default_probability</span></div>
+        <div class="jl-row"><code>interpretation</code> <span>Plain English explanation</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>LoanGuard AI &copy; 2026 &mdash; For demonstration purposes only. Not financial advice.</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>

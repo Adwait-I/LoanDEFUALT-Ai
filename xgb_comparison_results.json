@@ -1,0 +1,70 @@
+{
+  "A \u2014 XGBoost + SMOTE": {
+    "smote": true,
+    "default": {
+      "threshold": 0.5,
+      "precision": 0.7373,
+      "recall": 0.7524,
+      "f1": 0.7447,
+      "roc_auc": 0.9186
+    },
+    "tuned": {
+      "threshold": 0.39,
+      "precision": 0.6525,
+      "recall": 0.8117,
+      "f1": 0.7235,
+      "roc_auc": 0.9186
+    }
+  },
+  "B \u2014 XGBoost, no SMOTE": {
+    "smote": false,
+    "default": {
+      "threshold": 0.5,
+      "precision": 0.683,
+      "recall": 0.8161,
+      "f1": 0.7437,
+      "roc_auc": 0.9281
+    },
+    "tuned": {
+      "threshold": 0.46,
+      "precision": 0.6514,
+      "recall": 0.8322,
+      "f1": 0.7308,
+      "roc_auc": 0.9281
+    }
+  },
+  "C \u2014 XGBoost + SMOTE + SPW": {
+    "smote": true,
+    "default": {
+      "threshold": 0.5,
+      "precision": 0.4595,
+      "recall": 0.9062,
+      "f1": 0.6098,
+      "roc_auc": 0.9189
+    },
+    "tuned": {
+      "threshold": 0.71,
+      "precision": 0.662,
+      "recall": 0.8007,
+      "f1": 0.7248,
+      "roc_auc": 0.9189
+    }
+  },
+  "D \u2014 no SMOTE + Tuning": {
+    "smote": false,
+    "default": {
+      "threshold": 0.5,
+      "precision": 0.683,
+      "recall": 0.8161,
+      "f1": 0.7437,
+      "roc_auc": 0.9281
+    },
+    "tuned": {
+      "threshold": 0.46,
+      "precision": 0.6514,
+      "recall": 0.8322,
+      "f1": 0.7308,
+      "roc_auc": 0.9281
+    }
+  }
+}
